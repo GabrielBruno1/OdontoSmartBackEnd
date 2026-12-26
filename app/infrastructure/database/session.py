@@ -1,20 +1,31 @@
 # app/db/session.py
 
 
+
 import os
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import QueuePool
 
-
 # =========================
 # CONFIGURAÇÃO DO BANCO
 # =========================
 
-
 DATABASE_URL = os.getenv("DATABASE_URL")
 
+if not DATABASE_URL:
+    raise RuntimeError(
+        "DATABASE_URL não configurada. "
+        "Configure a variável de ambiente no Railway."
+    )
 
+# Compatibilidade com URLs PostgreSQL
+if DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = DATABASE_URL.replace(
+        "postgres://",
+        "postgresql://",
+        1
+    )
 
 # =========================
 # ENGINE (CONEXÃO)

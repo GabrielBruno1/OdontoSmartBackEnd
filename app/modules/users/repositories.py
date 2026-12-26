@@ -3,9 +3,7 @@ import logging
 from fastapi import HTTPException
 
 from app.infrastructure.database.session import SessionLocal
-from app.modules.users.models import Accounts, EmailVerifications, Profile
 from app.modules.users.schemas import LoginData, Token_payload
-from app.modules.organizacao.models import Organizacao
 
 from app.core.security import hash_password
 
@@ -13,69 +11,7 @@ logger = logging.getLogger(__name__)
 
 
 
-def consultarProfileData(email):
-    session = SessionLocal()
-    try:
-        account = (
-            session.query(Accounts)
-            .options(
-                selectinload(Accounts.profile),
-                selectinload(Accounts.organizacao),
-            )
-            .filter(Accounts.email == email)
-            .first()
-        )
-        if account is None or account.profile is None or account.organizacao is None:
-            logger.warning("Dados de perfil ausentes para a conta consultada.")
-            return None
-
-        '''
-                                "profileData": {
-                                    {
-                                    "nome": 'João Silva',
-                                    "matricula": '123456',
-                                    "orgao": 'Vigilância Sanitária',
-                                    "cargo": '',
-                                    "fotoPerfil": {
-                                            'image_url': '',
-                                            'file': {
-                                                    'uri':'' ,
-                                                    'name': '',
-                                                    'type': '',
-
-                                            },
-                                    },
-                                },
-    
-                        },
-        '''
-        return {
-            "profileData": {
-                "nome": account.profile.nome,
-                "matricula": account.profile.matricula,
-                "orgao": account.organizacao.setor,
-                'cargo': '',
-                "fotoPerfil": {
-                                'image_url': account.profile.fotoPerfil, #image_url='/uploads/imagens/abc123.jpg'
-                                'file': {
-                                                    'uri': '',
-                                                    'name': '',
-                                                    'type': '',
-
-                                            },
-                                    },
-
-            },
-            "organizacao": {
-                "cidade": account.organizacao.nome,
-                "setor": account.organizacao.setor,
-            },
-        }
-    except Exception:
-        logger.exception("Erro ao consultar os dados de perfil do usuario.")
-        raise
-    finally:
-        session.close()
+from app.modules.users.models import Accounts, EmailVerifications
 
 def consultar_usuario(user: LoginData):
     session = SessionLocal()
@@ -98,41 +34,18 @@ def consultar_usuario(user: LoginData):
 def create_user(profile_data, organizacao_data):
     session = SessionLocal()
     try:
-        organizacao = (
-            session.query(Organizacao)
-            .filter(
-                Organizacao.nome == organizacao_data.cidade,
-                Organizacao.setor == organizacao_data.setor,
-            )
-            .first()
-        )
-        if organizacao is None:
-            raise HTTPException(
-                status_code=404,
-                detail="Não existe organização cadastrada para essa cidade e setor.",
-            )
+
 
         new_account = Accounts(
-            organizacao_id=organizacao.id,
             name=profile_data.nome,
-            matricula=profile_data.matricula,
             email=profile_data.email,
             hashed_password=hash_password(profile_data.password),
-            cidade=organizacao_data.cidade,
-            setor=organizacao_data.setor,
             email_verified=False,
             is_active=True,
         )
         session.add(new_account)
         session.flush()
 
-        profile = Profile(
-            account_id=new_account.id,
-            organizacao_id=organizacao.id,
-            nome=profile_data.nome,
-            matricula=profile_data.matricula,
-        )
-        session.add(profile)
         session.commit()
 
         return {
