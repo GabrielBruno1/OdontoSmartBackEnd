@@ -12,7 +12,6 @@ router = APIRouter(prefix="/users", tags=["Users"])
 
 
 
-from app.modules.users.repositories import adicionarProfile, atualizarDadosProfile
 @router.get("/me")
 def me(current_user = Depends(get_current_user)):
     return {
@@ -28,11 +27,11 @@ async def list_users():
 
 
 
-
+'''
 @router.post("/dadosProfile")
 def dadosProfile(dados: Any):
     return adicionarProfile(dados)
-
+'''
 '''return new_profile.id'''
 
 
@@ -68,7 +67,7 @@ ALLOWED_TYPES = {
 }
 
 
-
+'''
 @router.put("/dadosProfile")
 async def dadosProfile(
     dados: str = Form(...),
@@ -76,7 +75,7 @@ async def dadosProfile(
     current_user=Depends(get_current_user)
 ):
 
-    '''
+    
     
 Content-Type: multipart/form-data
 
@@ -100,7 +99,7 @@ Campo 2: file (UploadFile) - OPCIONAL
 }
 
     
-    '''
+    
     # Converte o JSON recebido em dicionário Python
     try:
         dados = json.loads(dados)
@@ -213,7 +212,7 @@ Campo 2: file (UploadFile) - OPCIONAL
     finally:
         file.file.close()
 
-
+'''
 
 
 
