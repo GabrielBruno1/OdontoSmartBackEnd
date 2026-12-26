@@ -4,7 +4,18 @@ from pydantic import ConfigDict
 
 from pydantic_settings import BaseSettings
 
+'''
+    AWS_ENDPOINT_URL: str
+    AWS_S3_BUCKET_NAME: str
+    AWS_DEFAULT_REGION: str
+    AWS_ACCESS_KEY_ID: str
+    AWS_SECRET_ACCESS_KEY: str
 
+    RESEND_API_KEY: str = ""
+    RESEND_FROM_EMAIL: str = ""
+    OPENAI_API_KEY: str = ""
+    OPENAI_MODEL: str = "gpt-4o-mini"
+'''
 
 class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30  # Tempo de expiração do token de acesso em minutos
@@ -16,16 +27,8 @@ class Settings(BaseSettings):
 
     #Bucket para servidor de arquivos
     # Railway Object Storage
-    AWS_ENDPOINT_URL: str
-    AWS_S3_BUCKET_NAME: str
-    AWS_DEFAULT_REGION: str
-    AWS_ACCESS_KEY_ID: str
-    AWS_SECRET_ACCESS_KEY: str
 
-    RESEND_API_KEY: str = ""
-    RESEND_FROM_EMAIL: str = ""
-    OPENAI_API_KEY: str = ""
-    OPENAI_MODEL: str = "gpt-4o-mini"
+
 
 
     model_config = ConfigDict(
