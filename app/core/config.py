@@ -23,7 +23,10 @@ class Settings(BaseSettings):
     SECRET_KEY: str = "u9ewhf8ureufhrwuigu"  # Chave secreta para assinar o token JWT
     ALGORITHM: str = "HS256"  # Algoritmo de assinatura do token JWT
 
-
+    RESEND_API_KEY: str = ""
+    RESEND_FROM_EMAIL: str = ""
+    OPENAI_API_KEY: str = ""
+    OPENAI_MODEL: str = "gpt-4o-mini"
 
     #Bucket para servidor de arquivos
     # Railway Object Storage
