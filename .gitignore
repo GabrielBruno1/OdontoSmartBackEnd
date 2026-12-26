@@ -1,0 +1,4 @@
+back_end/.venv
+back_end/postgres_data
+.env
+
