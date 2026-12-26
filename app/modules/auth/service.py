@@ -10,7 +10,6 @@ from app.modules.auth.schemas import (
     TokenResponse,
     payload,
 )
-from app.modules.users.repositories import consultarProfileData
 from app.modules.users.schemas import LoginData
 
 
@@ -149,8 +148,10 @@ class AuthService:
             
             
             #<alterar se necessário>
-            profile_data = consultarProfileData(email=data.email)
-            '''                
+            '''     
+
+                        profile_data = consultarProfileData(email=data.email)
+           
                     profile_data = {
                         "profileData": {
                                     {
@@ -185,7 +186,7 @@ class AuthService:
                          "refresh_token": refresh_token, 
                          "token_type": "bearer", 
                          "user":payload,
-                         "profileData": profile_data,}
+                       }
             
             logger.info("Login concluido com sucesso; tokens gerados.")
             return tokenData
