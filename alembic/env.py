@@ -24,6 +24,24 @@ if database_url:
 
 from app.infrastructure.database.base import Base
 from app.modules.users.models import Accounts, EmailVerifications
+from app.modules.clinics.models import Clinics
+from app.modules.patients.models import Patient
+from app.modules.dentists.models import (
+    Dentist,
+    DentistAvailability,
+    DentistBlock,
+    Specialty,
+)
+from app.modules.procedures.models import Procedure
+from app.modules.appointments.models import Appointment
+from app.modules.notifications.models import (
+    Notification,
+    NotificationEvent,
+    WhatsAppIntegration,
+)
+from app.modules.settings.models import ClinicSettings, MessageTemplate
+from app.modules.audit.models import AuditLog
+from app.modules.plans.models import Features, Plano
 
 
 target_metadata = Base.metadata

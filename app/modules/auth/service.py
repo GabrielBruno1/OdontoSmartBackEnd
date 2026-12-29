@@ -13,12 +13,13 @@ from app.modules.auth.schemas import (
 from app.modules.users.schemas import LoginData
 
 
-from app.modules.users.repositories import (consultar_usuario, create_user, consultar_email_verification,
+from app.modules.users.repositories import (consultar_usuario, consultar_email_verification,
                                           atualizar_verificacao_email_do_usuario, atualizar_used_at_do_verification,
                                           atualizar_token_verificacao_email, user_get_by_id, atualizar_atualizar_senha_do_usuario,
                                           atualizar_email_do_usuario,
                                           consultar_codigo_verificacao,
                                           validar_codigo_verificacao)
+from app.modules.users.services import create_user
 
 
 
@@ -47,10 +48,8 @@ class Payload:
 
 
 def authenticate_user(data: LoginRequest) -> Payload:
-    logger.info(f"authenticate_user data -> {data}")
     logger.info("Iniciando autenticacao de usuario.")
     user = consultar_usuario(data)
-    logger.info(f"authenticate_user user -> {user}")
     if not user:
         logger.warning("Falha no login: nenhuma conta encontrada para o e-mail informado.")
         return None
@@ -65,7 +64,15 @@ def authenticate_user(data: LoginRequest) -> Payload:
 
     logger.info("Senha validada com sucesso para a conta encontrada.")
 
-    payload = {"user_email": user.email, "user_name": user.name}  # Crie um payload para o token JWT, por exemplo, com o email do usuário
+    if not user.is_active or user.status != "active":
+        return None
+
+    payload = {
+        "user_email": user.email,
+        "user_name": user.name,
+        "account_id": str(user.id),
+        "clinic_id": str(user.clinic_id),
+    }
 
     return payload
 
@@ -95,7 +102,7 @@ class AuthService:
         #</alterar se necessário>
 
 
-        token_hash = hash_token(generate_secure_token())
+        '''token_hash = hash_token(generate_secure_token())
 
 
         codigo_de_verificacao = ''.join(str(random.randint(0, 9)) for _ in range(6))
@@ -111,13 +118,69 @@ class AuthService:
             email_destino=user["email"],
             nome_cliente=user["name"],
             codigo_de_verificacao=codigo_de_verificacao,
-        )
+        )'''
+
+
+        #<Sem etapa de verificação>
+
+        if user is None:
+            raise HTTPException(
+                status_code=400,
+                detail={
+                    "error": "invalid_verification_code",
+                    "message": "Código de verificação inválido ou expirado."
+                }
+            )
+
+
+        ##atualizo as colunas is_active e  email_verified da tabela accounts
+        token_payload = {
+            "user_email": user["email"],
+            "user_name": user["name"],
+            "account_id": user["account_id"],
+            "clinic_id": user["clinic_id"],
+        }
+        access_token = generate_access_token(token_payload)
+        refresh_token = generate_refresh_token(token_payload)
+
+
+        #mensagens de Boas vindas vie Email
+
+        email_client.enviar_email_boas_vindas(
+            email_destino=user["email"],
+            nome_cliente=user["name"],
+            )
+
+        profileData = {
+            "nome_da_clinica": user["clinic_name"],
+            "plano": user["plano"],
+        }
 
         return {
+            "status": "success",
+            "message": "Código válido",
+            "access_token": access_token,
+            "refresh_token": refresh_token,
+            "token_type": "bearer",
+            "user": {"id": user["id"], "email": user["email"]},
+
+
+
+
+
+
+            "profileData": profileData
+
+        }
+
+
+        #</Sem etapa de verificação>
+
+        '''return {
             "status": "pending_verification",
             "message": "Código de verificação enviado para o email informado.",
             "user": {"id": user["id"], "email": user["email"]},
-        }
+        }'''
 
 
     @staticmethod
@@ -139,11 +202,23 @@ class AuthService:
             
 
 
-            payload_access_token = {"user_email": payload["user_email"], "user_name": payload["user_name"], "type": "access"} #adicionando o account_id no payload
+            payload_access_token = {
+                "user_email": payload["user_email"],
+                "user_name": payload["user_name"],
+                "account_id": payload["account_id"],
+                "clinic_id": payload["clinic_id"],
+                "type": "access",
+            }
             access_token = generate_access_token(payload_access_token)
 
 
-            payload_refresh_token = {"user_email": payload["user_email"], "user_name": payload["user_name"], "type": "refresh"} #adicionando o account_id no payload
+            payload_refresh_token = {
+                "user_email": payload["user_email"],
+                "user_name": payload["user_name"],
+                "account_id": payload["account_id"],
+                "clinic_id": payload["clinic_id"],
+                "type": "refresh",
+            }
             refresh_token = generate_refresh_token(payload_refresh_token)
             
             
@@ -207,7 +282,15 @@ class AuthService:
 
         decoded_payload = decode_refresh_token(refresh_token)
 
-        novo_access = generate_access_token({"user_email": decoded_payload["user_email"], "user_name": decoded_payload["user_name"], "type": "access"})
+        novo_access = generate_access_token(
+            {
+                "user_email": decoded_payload["user_email"],
+                "user_name": decoded_payload["user_name"],
+                "account_id": decoded_payload["account_id"],
+                "clinic_id": decoded_payload["clinic_id"],
+                "type": "access",
+            }
+        )
             
         return novo_access
 
@@ -351,6 +434,8 @@ class AuthService:
         token_payload = {
             "user_email": user["email"],
             "user_name": user["name"],
+            "account_id": user["account_id"],
+            "clinic_id": user["clinic_id"],
         }
         access_token = generate_access_token(token_payload)
         refresh_token = generate_refresh_token(token_payload)

@@ -1,19 +1,31 @@
 
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, Field, model_validator
 from typing import List, Optional, Dict, Any
+from uuid import UUID
 
 
 
 class RegisterProfileData(BaseModel):
     nome: str
-    matricula: str
     email: EmailStr
     password: str
 
 
+class PlanSelection(BaseModel):
+    id: UUID
+
+
 class RegisterOrganizationData(BaseModel):
+    clinic_name: str = Field(min_length=1, max_length=150)
     cidade: str
-    setor: str
+    plano: "PlanSelection | None" = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def treat_empty_plan_as_unselected(cls, values):
+        if isinstance(values, dict) and values.get("plano") == {}:
+            values = {**values, "plano": None}
+        return values
 
 
 class RegisterPayload(BaseModel):
@@ -25,10 +37,19 @@ class RegisterData(BaseModel):
     dadosCadastro: RegisterPayload
 
 
+class ClinicProfileData(BaseModel):
+    nome_da_clinica: str
+    plano: dict[str, Any] | None = None
+
+
 class RegisterResponse(BaseModel):
     status: str
     message: str
     user: dict
+    access_token: str
+    refresh_token: str
+    token_type: str = "bearer"
+    profileData: ClinicProfileData
 
 
 

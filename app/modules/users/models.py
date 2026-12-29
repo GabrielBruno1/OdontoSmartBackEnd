@@ -10,22 +10,27 @@ from sqlalchemy import (
     Index,
     String,
     Text,
+    UniqueConstraint,
     func,
 )
 from sqlalchemy.orm import relationship
-
-
 
 
 class Accounts(Base):
     __tablename__ = "accounts"
     __table_args__ = (
         CheckConstraint(
-            "plan IN ('Starter', 'Pro', 'Enterprise')",
-            name="chk_accounts_plan",
+            "role IN ('owner', 'admin', 'receptionist')",
+            name="chk_accounts_role",
         ),
+        CheckConstraint(
+            "status IN ('active', 'inactive')",
+            name="chk_accounts_status",
+        ),
+        UniqueConstraint("id", "clinic_id", name="uq_accounts_id_clinic"),
         Index("idx_accounts_created_at", "created_at"),
-        Index("idx_accounts_plan", "plan"),
+        Index("idx_accounts_updated_at", "updated_at"),
+        Index("idx_accounts_clinic_id", "clinic_id"),
     )
 
 
@@ -37,6 +42,12 @@ class Accounts(Base):
         server_default=func.gen_random_uuid(),
     )
 
+
+    clinic_id = Column(
+        UUID(as_uuid=True),
+        ForeignKey("clinics.id", ondelete="CASCADE"),
+        nullable=False,
+    )
 
 
     name = Column(
@@ -57,18 +68,17 @@ class Accounts(Base):
         nullable=False,
     )
 
+    plan = Column(Text, nullable=True)
 
-    plan = Column(
-        Text,
-        nullable=False,
-    )
-
-
-
-    email_verified = Column(
-        Boolean(False),
+    plano_id = Column(
+        UUID(as_uuid=True),
+        ForeignKey("plano.id", ondelete="SET NULL"),
         nullable=True,
     )
+
+    role = Column(String(20), nullable=False, server_default="owner")
+
+    status = Column(String(20), nullable=False, server_default="active")
 
     is_active = Column(
         Boolean,
@@ -77,11 +87,24 @@ class Accounts(Base):
         server_default="true",
     )
 
+    email_verified = Column(Boolean, nullable=False, server_default="false")
+
     created_at = Column(
         DateTime(timezone=False),
         nullable=False,
         server_default=func.now(),
     )
+
+    updated_at = Column(
+        DateTime(timezone=False),
+        nullable=False,
+        server_default=func.now(),
+        onupdate=func.now(),
+    )
+
+    clinic = relationship("Clinics", back_populates="accounts")
+    plano = relationship("Plano", back_populates="accounts")
+
 
     # Relação ORM: Permite acessar account.email_verifications (pode retornar vários tokens se houver histórico)
     email_verifications = relationship(
@@ -143,7 +166,6 @@ class EmailVerifications(Base):
 
     # Relação ORM: Permite acessar verification.account para ver a qual conta pertence
     account = relationship("Accounts", back_populates="email_verifications")
-
 
 
 

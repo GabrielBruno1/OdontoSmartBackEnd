@@ -51,7 +51,7 @@ async def startup_event():
 
 
 #INCLUINDO AS ROTAS DOS MÓDULOS
-from api.v1.router import api_router
+from app.api.v1.router import api_router
 app.include_router(api_router, prefix="/api/v1")
 
 

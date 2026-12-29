@@ -105,6 +105,321 @@ def _render_report_html(report: str) -> str:
     return re.sub(r"(<br>)\s+", r"\1", rendered)
 
 
+
+
+def _template_boas_vindas(self, nome_cliente: str) -> str:
+
+
+        nome = escape(nome_cliente.strip() or "Cliente")
+        url = escape(self.app_url, quote=True)
+
+
+        return f"""
+        <!DOCTYPE html>
+        <html lang="pt-BR">
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport"
+                  content="width=device-width, initial-scale=1.0">
+            <meta name="color-scheme" content="light">
+            <meta name="supported-color-schemes" content="light">
+
+
+            <title>Bem-vindo à Ombraven</title>
+        </head>
+
+
+        <body style="
+            margin: 0;
+            padding: 0;
+            background-color: #F3F5F9;
+            font-family: Arial, Helvetica, sans-serif;
+            color: #263247;
+        ">
+
+
+        <table width="100%" cellpadding="0" cellspacing="0"
+               border="0" style="background-color: #F3F5F9;">
+
+
+            <tr>
+                <td align="center" style="padding: 40px 15px;">
+
+
+                    <table width="600" cellpadding="0"
+                           cellspacing="0" border="0"
+                           style="
+                               max-width: 600px;
+                               width: 100%;
+                               background: #FFFFFF;
+                               border-radius: 12px;
+                               overflow: hidden;
+                           ">
+
+
+                        <!-- HEADER -->
+                        <tr>
+                            <td align="center"
+                                style="
+                                    background: #101827;
+                                    padding: 35px 20px;
+                                ">
+
+
+                                <h1 style="
+                                    margin: 0;
+                                    color: #FFFFFF;
+                                    font-size: 28px;
+                                    letter-spacing: 3px;
+                                ">
+                                    OMBRAVEN
+                                </h1>
+
+
+                                <p style="
+                                    margin: 10px 0 0;
+                                    color: #A8B5C7;
+                                    font-size: 11px;
+                                    letter-spacing: 2px;
+                                ">
+                                    TECNOLOGIA · GESTÃO · INOVAÇÃO
+                                </p>
+
+
+                            </td>
+                        </tr>
+
+
+                        <!-- CONTEÚDO -->
+                        <tr>
+                            <td style="padding: 40px 35px;">
+
+
+                                <div style="
+                                    display: inline-block;
+                                    background: #E8F7EF;
+                                    color: #16865B;
+                                    padding: 8px 12px;
+                                    border-radius: 5px;
+                                    font-size: 11px;
+                                    font-weight: bold;
+                                ">
+                                    ✓ CONTA CRIADA COM SUCESSO
+                                </div>
+
+
+                                <h2 style="
+                                    color: #172338;
+                                    font-size: 27px;
+                                    line-height: 1.3;
+                                    margin: 25px 0 15px;
+                                ">
+                                    Seja muito bem-vindo
+                                    à Ombraven!
+                                </h2>
+
+
+                                <p style="
+                                    font-size: 15px;
+                                    color: #475569;
+                                    line-height: 1.8;
+                                ">
+                                    Olá, <strong>{nome}</strong>!
+                                </p>
+
+
+                                <p style="
+                                    font-size: 15px;
+                                    color: #475569;
+                                    line-height: 1.8;
+                                ">
+                                    É um prazer ter você conosco.
+                                    Sua conta foi criada com sucesso
+                                    e agora você faz parte do ambiente
+                                    Ombraven.
+                                </p>
+
+
+                                <p style="
+                                    font-size: 15px;
+                                    color: #475569;
+                                    line-height: 1.8;
+                                ">
+                                    Desenvolvemos nossa plataforma
+                                    para proporcionar uma experiência
+                                    eficiente, organizada e confiável,
+                                    com recursos pensados para facilitar
+                                    sua jornada.
+                                </p>
+
+
+                                <!-- STATUS -->
+                                <table width="100%" cellpadding="0"
+                                       cellspacing="0" border="0"
+                                       style="
+                                           background: #F3F6FA;
+                                           border-radius: 8px;
+                                           margin: 25px 0;
+                                       ">
+
+
+                                    <tr>
+                                        <td style="padding: 22px;">
+
+
+                                            <h3 style="
+                                                margin: 0 0 18px;
+                                                font-size: 16px;
+                                                color: #172338;
+                                            ">
+                                                Sua conta está pronta
+                                            </h3>
+
+
+                                            <p style="
+                                                color: #475569;
+                                                font-size: 14px;
+                                                margin: 10px 0;
+                                            ">
+                                                ✓ Cadastro realizado
+                                            </p>
+
+
+                                            <p style="
+                                                color: #475569;
+                                                font-size: 14px;
+                                                margin: 10px 0;
+                                            ">
+                                                ✓ Conta criada com sucesso
+                                            </p>
+
+
+                                            <p style="
+                                                color: #475569;
+                                                font-size: 14px;
+                                                margin: 10px 0;
+                                            ">
+                                                ✓ Acesso à plataforma
+                                            </p>
+
+
+                                        </td>
+                                    </tr>
+                                </table>
+
+
+                                <!-- CTA -->
+                                <table width="100%" cellpadding="0"
+                                       cellspacing="0" border="0">
+
+
+                                    <tr>
+                                        <td align="center"
+                                            style="padding: 15px 0 25px;">
+
+
+                                            <a href="{url}"
+                                               style="
+                                                   display: inline-block;
+                                                   background: #172338;
+                                                   color: #FFFFFF;
+                                                   text-decoration: none;
+                                                   padding: 16px 35px;
+                                                   border-radius: 6px;
+                                                   font-size: 14px;
+                                                   font-weight: bold;
+                                               ">
+                                                ACESSAR MINHA CONTA
+                                            </a>
+
+
+                                        </td>
+                                    </tr>
+                                </table>
+
+
+                                <p style="
+                                    font-size: 14px;
+                                    line-height: 1.8;
+                                    color: #64748B;
+                                ">
+                                    Estamos à disposição para ajudar
+                                    sempre que precisar.
+                                </p>
+
+
+                                <p style="
+                                    font-size: 14px;
+                                    color: #263247;
+                                    line-height: 1.7;
+                                ">
+                                    Atenciosamente,<br>
+                                    <strong>Equipe Ombraven</strong>
+                                </p>
+
+
+                            </td>
+                        </tr>
+
+
+                        <!-- FOOTER -->
+                        <tr>
+                            <td align="center"
+                                style="
+                                    background: #F8FAFC;
+                                    padding: 25px 20px;
+                                    border-top: 1px solid #E8EDF3;
+                                ">
+
+
+                                <p style="
+                                    font-size: 12px;
+                                    color: #64748B;
+                                    margin: 5px;
+                                ">
+                                    <strong>OMBRAVEN</strong>
+                                </p>
+
+
+                                <p style="
+                                    font-size: 11px;
+                                    color: #94A3B8;
+                                    line-height: 1.7;
+                                ">
+                                    Tecnologia para evoluir.<br>
+                                    Este é um e-mail automático.
+                                    Por favor, não responda diretamente.
+                                </p>
+
+
+                                <p style="
+                                    font-size: 11px;
+                                    color: #94A3B8;
+                                    margin-top: 15px;
+                                ">
+                                    © 2026 Ombraven. Todos os direitos reservados.
+                                </p>
+
+
+                            </td>
+                        </tr>
+
+
+                    </table>
+
+
+                </td>
+            </tr>
+
+
+        </table>
+
+
+        </body>
+        </html>
+        """
+
+
 class ResendEmailClient:
     def __init__(self):
         settings = Settings()
@@ -118,8 +433,50 @@ class ResendEmailClient:
         
 
 
+    def enviar_email_boas_vindas(self,            
+            email_destino: str,
+            nome_cliente: str) -> bool:
+         
+            if not self.api_key or not self.remetente:
+                logger.error(
+                    "RESEND_API_KEY e RESEND_FROM_EMAIL precisam estar configurados."
+                )
+                return False
 
-  
+            nome = escape(nome_cliente.strip() or "Cliente")
+
+            boas_vindas_html = _template_boas_vindas(nome_cliente=nome)
+
+
+            try:
+                response = requests.post(
+                    self.api_url,
+                    headers={
+                        "Authorization": f"Bearer {self.api_key}",
+                        "Content-Type": "application/json",
+                    },
+                    json={
+                        "from": self.remetente,
+                        "to": [email_destino],
+                        "subject": "OndoSmart | Ombraven",
+                        "html": boas_vindas_html,
+                    },
+                    timeout=(5, 20),
+                )
+                response.raise_for_status()
+
+                logger.info("E-mail de inspeção enviado pela API do Resend.")
+                return True
+
+            except requests.RequestException:
+                logger.exception("Erro ao enviar e-mail pela API do Resend.")
+                return False
+
+
+
+
+
+
 
     def enviar_email(
             self,

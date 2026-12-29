@@ -21,11 +21,67 @@ logger = logging.getLogger(__name__)
 @router.post("/register", response_model=RegisterResponse)
 async def register(data: RegisterData):
 
+    '''
+    ex: da entrada data: 
+
+O corpo deve seguir este formato. Sem plano, omita plano:
+
+{
+  "dadosCadastro": {
+    "profileData": {
+      "nome": "Ana Silva",
+      "email": "ana@example.com",
+      "password": "SenhaForte123!"
+    },
+    "organizacao": {
+      "clinic_name": "Clínica Sorriso",
+      "cidade": "São Paulo"
+    }
+  }
+}
+
+Se a pessoa selecionou um plano, inclua o ID dele em organizacao.plano:
+
+{
+  "dadosCadastro": {
+    "profileData": {
+      "nome": "Ana Silva",
+      "email": "ana@example.com",
+      "password": "SenhaForte123!"
+    },
+    "organizacao": {
+      "clinic_name": "Clínica Sorriso",
+      "cidade": "São Paulo",
+      "plano": {
+        "id": "UUID_DE_UM_PLANO_EXISTENTE"
+      }
+    }
+  }
+}
+    '''
+
 
     return  await AuthService.register(data)
 
 
-'''Resposta de cadastro: status, message e user (sem tokens até confirmar o código).'''
+'''   saída     token_payload = {
+            "user_email": user["email"],
+            "user_name": user["name"],
+        }
+        access_token = generate_access_token(token_payload)
+        refresh_token = generate_refresh_token(token_payload)
+
+
+        return {
+            "status": "success",
+            "message": "Código válido",
+            "access_token": access_token,
+            "refresh_token": refresh_token,
+            "token_type": "bearer",
+            "user": {"id": user["id"], "email": user["email"]},
+            "profileData": { profileData: { nome: '...', email: emailCadastro } }
+        }
+'''
 
 
 # router.py

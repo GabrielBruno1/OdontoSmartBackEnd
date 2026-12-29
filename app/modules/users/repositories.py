@@ -5,13 +5,18 @@ from fastapi import HTTPException
 from app.infrastructure.database.session import SessionLocal
 from app.modules.users.schemas import LoginData, Token_payload
 
-from app.core.security import hash_password
 
 logger = logging.getLogger(__name__)
 
 
 
 from app.modules.users.models import Accounts, EmailVerifications
+from app.modules.clinics.models import Clinics
+from app.modules.plans.models import Plano
+
+
+class PlanNotFoundError(Exception):
+    pass
 
 def consultar_usuario(user: LoginData):
     session = SessionLocal()
@@ -31,17 +36,36 @@ def consultar_usuario(user: LoginData):
 
         
 
-def create_user(profile_data, organizacao_data):
+def create_user(profile_data, organizacao_data, hashed_password: str):
     session = SessionLocal()
     try:
+        selected_plan = None
+        if organizacao_data.plano is not None:
+            selected_plan = (
+                session.query(Plano)
+                .filter(Plano.id == organizacao_data.plano.id)
+                .first()
+            )
+            if selected_plan is None:
+                raise PlanNotFoundError
 
-
+        clinic = Clinics(
+            name=organizacao_data.clinic_name,
+            email=profile_data.email,
+        )
+        session.add(clinic)
+        session.flush()
         new_account = Accounts(
+            clinic_id=clinic.id,
             name=profile_data.nome,
             email=profile_data.email,
-            hashed_password=hash_password(profile_data.password),
+            hashed_password=hashed_password,
             email_verified=False,
             is_active=True,
+            plan=None,
+            plano_id=selected_plan.id if selected_plan is not None else None,
+            role="owner",
+            status="active",
         )
         session.add(new_account)
         session.flush()
@@ -52,6 +76,21 @@ def create_user(profile_data, organizacao_data):
             "id": str(new_account.id),
             "email": new_account.email,
             "name": new_account.name,
+            "account_id": str(new_account.id),
+            "clinic_id": str(clinic.id),
+            "clinic_name": clinic.name,
+            "plano": (
+                {
+                    "id": str(selected_plan.id),
+                    "name": selected_plan.name,
+                    "description": selected_plan.description,
+                    "monthlyPrice": selected_plan.monthlyPrice,
+                    "annualMonthlyPrice": selected_plan.annualMonthlyPrice,
+                    "features": [feature.feature for feature in selected_plan.features],
+                }
+                if selected_plan is not None
+                else None
+            ),
         }
 
 
@@ -260,7 +299,13 @@ def validar_codigo_verificacao(email: str, codigo_verificacao: str):
 
         account.email_verified = True
         verification.used_at = agora
-        result = {"id": str(account.id), "email": account.email, "name": account.name}
+        result = {
+            "id": str(account.id),
+            "email": account.email,
+            "name": account.name,
+            "account_id": str(account.id),
+            "clinic_id": str(account.clinic_id),
+        }
         session.commit()
         return result
     except Exception:

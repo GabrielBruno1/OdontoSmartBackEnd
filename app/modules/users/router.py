@@ -15,7 +15,7 @@ router = APIRouter(prefix="/users", tags=["Users"])
 @router.get("/me")
 def me(current_user = Depends(get_current_user)):
     return {
-        "email": current_user["user"],
+        "email": current_user["user_email"],
     }
 
 
