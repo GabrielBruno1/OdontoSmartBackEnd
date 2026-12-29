@@ -76,6 +76,6 @@ class Clinics(Base):
 
     accounts = relationship(
         "Accounts",
-        back_populates="accounts",
+        back_populates="clinic",
         cascade="all, delete-orphan"
     )

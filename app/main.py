@@ -34,7 +34,7 @@ async def health_check():
 # Adiciona o middleware de CORS
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],   # ← exato, sem "*"
+    allow_origins=["http://localhost:5173", "https://odontosmartfrontend-production.up.railway.app"],   # ← exato, sem "*"
     allow_credentials=True,                    # ← agora funciona de verdade
     allow_methods=["*"],
     allow_headers=["*"],
