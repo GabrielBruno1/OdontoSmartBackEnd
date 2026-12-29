@@ -107,11 +107,11 @@ def _render_report_html(report: str) -> str:
 
 
 
-def _template_boas_vindas(nome_cliente: str) -> str:
+def _template_boas_vindas(app_url, nome_cliente: str) -> str:
 
 
         nome = escape(nome_cliente.strip() or "Cliente")
-        url = escape(self.app_url, quote=True)
+        url = escape(app_url, quote=True)
 
 
         return f"""
@@ -445,7 +445,7 @@ class ResendEmailClient:
 
             nome = escape(nome_cliente.strip() or "Cliente")
 
-            boas_vindas_html = _template_boas_vindas(nome_cliente=nome)
+            boas_vindas_html = _template_boas_vindas(app_url= self.api_url, nome_cliente=nome)
 
 
             try:
