@@ -107,7 +107,7 @@ def _render_report_html(report: str) -> str:
 
 
 
-def _template_boas_vindas(self, nome_cliente: str) -> str:
+def _template_boas_vindas(nome_cliente: str) -> str:
 
 
         nome = escape(nome_cliente.strip() or "Cliente")
