@@ -60,8 +60,23 @@ Se a pessoa selecionou um plano, inclua o ID dele em organizacao.plano:
 }
     '''
 
+    registration = data.dadosCadastro
+    organization = registration.organizacao
+    logger.info(
+        "Cadastro recebido: profile_fields=%s organization_fields=%s plan_selected=%s",
+        sorted(registration.profileData.model_fields_set),
+        sorted(organization.model_fields_set),
+        organization.plano is not None,
+    )
 
-    return  await AuthService.register(data)
+    try:
+        result = await AuthService.register(data)
+    except Exception:
+        logger.exception("Falha ao processar cadastro da clínica.")
+        raise
+
+    logger.info("Cadastro processado com sucesso.")
+    return result
 
 
 '''   saída     token_payload = {
